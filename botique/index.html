@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Botique: Dress Up a Robot</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121629'/%3E%3Ccircle cx='12' cy='15' r='3' fill='%23ff7eb3'/%3E%3Ccircle cx='20' cy='15' r='3' fill='%237ef9f0'/%3E%3Crect x='10' y='21' width='12' height='2.5' rx='1.2' fill='%23fff'/%3E%3C/svg%3E" />
+    <style id="standalone-arcade-guard">
+      html, body {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      input, textarea {
+        -webkit-user-select: text;
+        user-select: text;
+      }
+    </style>
+    <script id="standalone-audio-guard">
+      (function () {
+        window.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        var ctxs = [];
+        var medias = new Set();
+        var OrigAC = window.AudioContext || window.webkitAudioContext;
+        if (OrigAC && !OrigAC.__arcadeWrapped) {
+          var Wrapped = function () {
+            var c = new (Function.prototype.bind.apply(OrigAC, [null].concat([].slice.call(arguments))))();
+            ctxs.push(c);
+            if (document.hidden) { try { c.suspend(); } catch (_) {} }
+            return c;
+          };
+          Wrapped.prototype = OrigAC.prototype;
+          Wrapped.__arcadeWrapped = true;
+          if (window.AudioContext) window.AudioContext = Wrapped;
+          if (window.webkitAudioContext) window.webkitAudioContext = Wrapped;
+        }
+        if (typeof HTMLMediaElement !== 'undefined' && !HTMLMediaElement.prototype.__arcadeWrapped) {
+          var origPlay = HTMLMediaElement.prototype.play;
+          HTMLMediaElement.prototype.__arcadeWrapped = true;
+          HTMLMediaElement.prototype.play = function () {
+            medias.add(this);
+            if (document.hidden) {
+              if (this.__prevMuted === undefined) this.__prevMuted = this.muted;
+              this.muted = true;
+            }
+            return origPlay.apply(this, arguments);
+          };
+        }
+        document.addEventListener('visibilitychange', function () {
+          var hide = document.hidden === true;
+          for (var i = 0; i < ctxs.length; i++) {
+            var c = ctxs[i];
+            if (!c || c.state === 'closed') continue;
+            try {
+              if (hide && c.state === 'running') { c.__autoSusp = true; c.suspend(); }
+              else if (!hide && c.__autoSusp && c.state === 'suspended') { c.__autoSusp = false; c.resume(); }
+            } catch (_) {}
+          }
+          medias.forEach(function (m) {
+            try {
+              if (hide) { if (m.__prevMuted === undefined) m.__prevMuted = m.muted; m.muted = true; }
+              else if (m.__prevMuted !== undefined) { m.muted = m.__prevMuted; delete m.__prevMuted; }
+            } catch (_) {}
+          });
+        });
+      })();
+    </script>
+    <!-- Цвет до загрузки стилей: первый кадр чёрный, как экран запуска. -->
+    <style>html{color:#fff;background:#000}</style>
+    <script type="module" crossorigin src="./assets/index-ChoaLdH_.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/react-O0ULxr_i.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-BDCNYFYR.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-D1uBbbse.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

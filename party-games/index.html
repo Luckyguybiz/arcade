@@ -1,0 +1,225 @@
+<!doctype html>
+<!--
+  Обёртка игры для портала браузерных игр (scripts/build-portal.mjs). Страница лежит в чужой папке чужого сайта и открыта
+  в рамке, поэтому все пути относительные, а адрес и прокрутка принадлежат порталу. Expo вставляет сюда свои скрипты.
+-->
+<html lang="en" translate="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, shrink-to-fit=no" />
+    <meta name="google" content="notranslate" />
+    <meta name="theme-color" content="#3F6CF2" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>1 2 3 4 Player Party Games</title>
+    <style id="standalone-arcade-guard">
+      html, body {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      input, textarea {
+        -webkit-user-select: text;
+        user-select: text;
+      }
+    </style>
+    <script id="standalone-audio-guard">
+      (function () {
+        window.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        var ctxs = [];
+        var medias = new Set();
+        var OrigAC = window.AudioContext || window.webkitAudioContext;
+        if (OrigAC && !OrigAC.__arcadeWrapped) {
+          var Wrapped = function () {
+            var c = new (Function.prototype.bind.apply(OrigAC, [null].concat([].slice.call(arguments))))();
+            ctxs.push(c);
+            if (document.hidden) { try { c.suspend(); } catch (_) {} }
+            return c;
+          };
+          Wrapped.prototype = OrigAC.prototype;
+          Wrapped.__arcadeWrapped = true;
+          if (window.AudioContext) window.AudioContext = Wrapped;
+          if (window.webkitAudioContext) window.webkitAudioContext = Wrapped;
+        }
+        if (typeof HTMLMediaElement !== 'undefined' && !HTMLMediaElement.prototype.__arcadeWrapped) {
+          var origPlay = HTMLMediaElement.prototype.play;
+          HTMLMediaElement.prototype.__arcadeWrapped = true;
+          HTMLMediaElement.prototype.play = function () {
+            medias.add(this);
+            if (document.hidden) {
+              if (this.__prevMuted === undefined) this.__prevMuted = this.muted;
+              this.muted = true;
+            }
+            return origPlay.apply(this, arguments);
+          };
+        }
+        document.addEventListener('visibilitychange', function () {
+          var hide = document.hidden === true;
+          for (var i = 0; i < ctxs.length; i++) {
+            var c = ctxs[i];
+            if (!c || c.state === 'closed') continue;
+            try {
+              if (hide && c.state === 'running') { c.__autoSusp = true; c.suspend(); }
+              else if (!hide && c.__autoSusp && c.state === 'suspended') { c.__autoSusp = false; c.resume(); }
+            } catch (_) {}
+          }
+          medias.forEach(function (m) {
+            try {
+              if (hide) { if (m.__prevMuted === undefined) m.__prevMuted = m.muted; m.muted = true; }
+              else if (m.__prevMuted !== undefined) { m.muted = m.__prevMuted; delete m.__prevMuted; }
+            } catch (_) {}
+          });
+        });
+      })();
+    </script>
+    <script>
+      // Экраны игры своих адресов на портале не имеют: файла по такому адресу там нет, а «назад» браузера увёл бы с игры.
+      for (const step of ['pushState', 'replaceState', 'go', 'back', 'forward']) history[step] = () => {};
+
+      // Кому из списков игры достанется прокрутка: ближайшему, которому есть куда. Не нашлось никого, и браузер прокрутил
+      // бы страницу портала вокруг рамки.
+      const lists = /auto|scroll/;
+      const scroller = (target, down) => {
+        for (let box = target; box instanceof Element; box = box.parentElement) {
+          const { overflowX, overflowY } = getComputedStyle(box);
+          const tall = box.scrollHeight - box.clientHeight;
+          const wide = box.scrollWidth - box.clientWidth;
+          if (lists.test(overflowY) && (down ? box.scrollTop < tall - 1 : box.scrollTop > 0)) return { box, row: false };
+          if (lists.test(overflowX) && (down ? box.scrollLeft < wide - 1 : box.scrollLeft > 0)) return { box, row: true };
+        }
+        return null;
+      };
+      addEventListener(
+        'wheel',
+        (event) => {
+          const { target, deltaX, deltaY } = event;
+          if (Math.abs(deltaX) > Math.abs(deltaY)) {
+            const list = scroller(target, deltaX > 0);
+            if (list?.row === true) return;
+            event.preventDefault();
+            return;
+          }
+          const list = scroller(target, deltaY > 0);
+          if (list?.row === false) return;
+          event.preventDefault();
+          // Ряд вбок колесо мыши листает тоже: иначе за компьютером до его конца не добраться.
+          if (list !== null) list.box.scrollLeft += deltaY;
+        },
+        { passive: false },
+      );
+      addEventListener('keydown', (event) => {
+        const { key, target } = event;
+        if (
+          !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(key) ||
+          (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA)$/.test(target.tagName)))
+        ) {
+          return;
+        }
+        event.preventDefault();
+        if (key === 'ArrowUp' || key === 'ArrowDown') {
+          const down = key === 'ArrowDown';
+          const list = scroller(target, down);
+          if (list?.row === false) list.box.scrollTop += down ? 60 : -60;
+          else if (list?.row === true) list.box.scrollLeft += down ? 60 : -60;
+        } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
+          const right = key === 'ArrowRight';
+          const list = scroller(target, right);
+          if (list?.row === true) list.box.scrollLeft += right ? 60 : -60;
+        }
+      });
+      addEventListener('contextmenu', (event) => event.preventDefault());
+    </script>
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        background: #3f6cf2;
+      }
+      /* Пальцы и мышь играют, а не листают страницу: без приближения двойным касанием и выделения текста. */
+      html,
+      body,
+      #root {
+        touch-action: none;
+        overscroll-behavior: none;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      /* Внутри списков запрет не действует: их надо листать. Но приближение двойным касанием и там ни к чему. */
+      :where(#root *) {
+        touch-action: pan-x pan-y;
+      }
+      /* Полоса прокрутки: в Windows системная серая. */
+      @media (hover: hover) and (pointer: fine) {
+        ::-webkit-scrollbar {
+          width: 14px;
+        }
+        ::-webkit-scrollbar-thumb {
+          border: 4px solid transparent;
+          border-radius: 99px;
+          background: rgb(255 255 255 / 0.55) content-box;
+        }
+      }
+      input,
+      textarea {
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      /*
+        Вырезы телефона. env() внутри рамки не знает, где она стоит, поэтому портал кладёт настоящие отступы в свои
+        переменные. Меряет их невидимый элемент react-native-safe-area-context, здесь ему подставлены эти переменные.
+        Правило только для него: сами переменные SDK пишет в style у <html>, и вся игра съехала бы на высоту выреза.
+      */
+      body > [style*='safe-area-inset-top'] {
+        padding: var(--safe-area-inset-top, 0px) var(--safe-area-inset-right, 0px) var(--safe-area-inset-bottom, 0px)
+          var(--safe-area-inset-left, 0px) !important;
+      }
+      /* Пока игра грузится. Лежит поверх, уходит с первым нарисованным экраном (src/services/boot.ts). */
+      #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        background: #3f6cf2;
+        pointer-events: none;
+      }
+      #boot img {
+        width: min(58vw, 340px);
+        height: auto;
+        animation: boot 900ms ease-in-out infinite alternate;
+      }
+      @keyframes boot {
+        from {
+          transform: scale(0.94);
+        }
+        to {
+          transform: scale(1.04);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot img {
+          animation: none;
+        }
+      }
+    </style>
+  <link rel="icon" href="./favicon.ico"/><link rel="preload" as="script" href="./_expo/static/js/web/_layout-ec24740bbdd93854af98e5df8156789b.js" /><link rel="preload" as="script" href="./_expo/static/js/web/index-6949af2f1415dbdb2f0933e92a559847.js" /><link rel="preload" as="font" type="font/ttf" crossorigin href="./assets/node_modules/@expo-google-fonts/nunito/600SemiBold/Nunito_600SemiBold.b1364260246b29fd9393a1a071f3af61.ttf" /><link rel="preload" as="font" type="font/ttf" crossorigin href="./assets/node_modules/@expo-google-fonts/nunito/800ExtraBold/Nunito_800ExtraBold.2b1bb82750274fc2d1043bf3891cb531.ttf" /><link rel="preload" as="font" type="font/ttf" crossorigin href="./assets/node_modules/@expo-google-fonts/nunito/900Black/Nunito_900Black.3ffae19d12dc67269f5cdd8d7a0aaeaf.ttf" /></head>
+  <body>
+    <noscript>Turn on JavaScript to play.</noscript>
+    <div id="boot"><img src="boot.png" alt="" width="480" height="187" /></div>
+    <div id="root"></div>
+  <script src="./_expo/static/js/web/__expo-metro-runtime-bb21d83bfcba176144b133f9db5631d8.js" defer></script><script src="./_expo/static/js/web/__common-f80712c243206ea66fa0583bffa29dc3.js" defer></script><script src="./_expo/static/js/web/entry-5aa93f5b9c7e14cd649dbb9a416f0c20.js" defer></script>
+</body>
+</html>

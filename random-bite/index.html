@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en" translate="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, shrink-to-fit=no" />
+    <meta name="google" content="notranslate" />
+    <meta name="theme-color" content="#FF9EBC" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>Random Bite: Mukbang ASMR</title>
+    <style id="standalone-arcade-guard">
+      html, body {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      input, textarea {
+        -webkit-user-select: text;
+        user-select: text;
+      }
+    </style>
+    <script id="standalone-audio-guard">
+      (function () {
+        window.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        var ctxs = [];
+        var medias = new Set();
+        var OrigAC = window.AudioContext || window.webkitAudioContext;
+        if (OrigAC && !OrigAC.__arcadeWrapped) {
+          var Wrapped = function () {
+            var c = new (Function.prototype.bind.apply(OrigAC, [null].concat([].slice.call(arguments))))();
+            ctxs.push(c);
+            if (document.hidden) { try { c.suspend(); } catch (_) {} }
+            return c;
+          };
+          Wrapped.prototype = OrigAC.prototype;
+          Wrapped.__arcadeWrapped = true;
+          if (window.AudioContext) window.AudioContext = Wrapped;
+          if (window.webkitAudioContext) window.webkitAudioContext = Wrapped;
+        }
+        if (typeof HTMLMediaElement !== 'undefined' && !HTMLMediaElement.prototype.__arcadeWrapped) {
+          var origPlay = HTMLMediaElement.prototype.play;
+          HTMLMediaElement.prototype.__arcadeWrapped = true;
+          HTMLMediaElement.prototype.play = function () {
+            medias.add(this);
+            if (document.hidden) {
+              if (this.__prevMuted === undefined) this.__prevMuted = this.muted;
+              this.muted = true;
+            }
+            return origPlay.apply(this, arguments);
+          };
+        }
+        document.addEventListener('visibilitychange', function () {
+          var hide = document.hidden === true;
+          for (var i = 0; i < ctxs.length; i++) {
+            var c = ctxs[i];
+            if (!c || c.state === 'closed') continue;
+            try {
+              if (hide && c.state === 'running') { c.__autoSusp = true; c.suspend(); }
+              else if (!hide && c.__autoSusp && c.state === 'suspended') { c.__autoSusp = false; c.resume(); }
+            } catch (_) {}
+          }
+          medias.forEach(function (m) {
+            try {
+              if (hide) { if (m.__prevMuted === undefined) m.__prevMuted = m.muted; m.muted = true; }
+              else if (m.__prevMuted !== undefined) { m.muted = m.__prevMuted; delete m.__prevMuted; }
+            } catch (_) {}
+          });
+        });
+      })();
+    </script>
+    <script>
+      for (const step of ['pushState', 'replaceState', 'go', 'back', 'forward']) history[step] = () => {};
+
+      const lists = /auto|scroll/;
+      const scroller = (target, down) => {
+        for (let box = target; box instanceof Element; box = box.parentElement) {
+          const { overflowX, overflowY } = getComputedStyle(box);
+          const tall = box.scrollHeight - box.clientHeight;
+          const wide = box.scrollWidth - box.clientWidth;
+          if (lists.test(overflowY) && (down ? box.scrollTop < tall - 1 : box.scrollTop > 0)) return { box, row: false };
+          if (lists.test(overflowX) && (down ? box.scrollLeft < wide - 1 : box.scrollLeft > 0)) return { box, row: true };
+        }
+        return null;
+      };
+      addEventListener(
+        'wheel',
+        (event) => {
+          const { target, deltaX, deltaY } = event;
+          if (Math.abs(deltaX) > Math.abs(deltaY)) return;
+          const list = scroller(target, deltaY > 0);
+          if (list?.row === false) return;
+          event.preventDefault();
+          if (list !== null) list.box.scrollLeft += deltaY;
+        },
+        { passive: false },
+      );
+      addEventListener('keydown', (event) => {
+        const { key, target } = event;
+        if (target && /^(INPUT|TEXTAREA)$/.test(target.tagName)) return;
+        if (key === ' ' || key === 'ArrowLeft' || key === 'ArrowRight') {
+          event.preventDefault();
+          return;
+        }
+        if ((key === 'ArrowUp' || key === 'ArrowDown') && scroller(target, key === 'ArrowDown')?.row !== false) {
+          event.preventDefault();
+        }
+      });
+      addEventListener('contextmenu', (event) => event.preventDefault());
+    </script>
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #ffb8cf;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      html,
+      body,
+      #root {
+        touch-action: none;
+        overscroll-behavior: none;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      :where(#root *) {
+        touch-action: pan-x pan-y;
+      }
+      input,
+      textarea {
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      img {
+        -webkit-user-drag: none;
+      }
+      #studio-backdrop {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 18% 24%, rgba(255, 245, 204, 0.78) 0%, rgba(255, 245, 204, 0) 38%),
+          radial-gradient(circle at 82% 22%, rgba(255, 232, 244, 0.82) 0%, rgba(255, 232, 244, 0) 40%),
+          radial-gradient(circle at 14% 78%, rgba(255, 199, 150, 0.58) 0%, rgba(255, 199, 150, 0) 44%),
+          radial-gradient(circle at 86% 80%, rgba(255, 182, 214, 0.66) 0%, rgba(255, 182, 214, 0) 44%),
+          linear-gradient(180deg, #ffc4d8 0%, #ffd9c8 56.8%, #f8b3c7 57.2%, #f49ab6 100%);
+      }
+      #studio-backdrop::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 57%;
+        bottom: 0;
+        opacity: 0.34;
+        background-image:
+          repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.62) 0 28px, transparent 28px 56px),
+          repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.52) 0 28px, transparent 28px 56px);
+      }
+      #studio-backdrop::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(57% - 4px);
+        height: 8px;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.35));
+        box-shadow: 0 3px 12px rgba(154, 34, 72, 0.16);
+      }
+      .studio-bokeh {
+        position: absolute;
+        border-radius: 999px;
+        background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.85), rgba(255, 236, 208, 0.2));
+        box-shadow: 0 8px 24px rgba(196, 56, 98, 0.12);
+      }
+      .b1 { width: 120px; height: 120px; left: 6%; top: 10%; }
+      .b2 { width: 74px; height: 74px; left: 15%; top: 38%; }
+      .b3 { width: 136px; height: 136px; right: 7%; top: 12%; }
+      .b4 { width: 84px; height: 84px; right: 16%; top: 41%; }
+      .b5 { width: 96px; height: 96px; left: 9%; bottom: 12%; }
+      .b6 { width: 104px; height: 104px; right: 9%; bottom: 11%; }
+
+      .studio-wing {
+        display: none;
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: min(230px, calc((100vw - 60vh) / 2 - 36px));
+        padding: 16px 18px;
+        border-radius: 22px;
+        background: rgba(255, 248, 251, 0.82);
+        border: 2.5px solid rgba(188, 66, 104, 0.34);
+        box-shadow: 0 12px 30px rgba(148, 28, 66, 0.14);
+        color: #5c1f35;
+      }
+      .studio-wing.left {
+        left: max(18px, calc((100vw - 60vh) / 4 - 115px));
+      }
+      .studio-wing.right {
+        right: max(18px, calc((100vw - 60vh) / 4 - 115px));
+      }
+      .wing-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #ff477e;
+        color: #fff;
+        font-weight: 800;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        margin-bottom: 10px;
+      }
+      .wing-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 99px;
+        background: #fff38a;
+      }
+      .wing-title {
+        font-weight: 800;
+        font-size: 16px;
+        line-height: 1.25;
+        margin-bottom: 6px;
+        color: #4b1528;
+      }
+      .wing-sub {
+        font-size: 13px;
+        line-height: 1.38;
+        color: #824056;
+      }
+      .key-list {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        margin-top: 4px;
+      }
+      .key-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12.5px;
+        color: #6b2a40;
+      }
+      .kbd {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 8px;
+        background: #fff;
+        border: 1.8px solid #d98aa3;
+        box-shadow: 0 2px 0 #d98aa3;
+        font-weight: 800;
+        font-size: 11.5px;
+        color: #4b1528;
+        white-space: nowrap;
+      }
+      @media (min-width: 1040px) and (min-aspect-ratio: 4/3) {
+        .studio-wing {
+          display: block;
+        }
+      }
+
+      #root {
+        position: relative;
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      body > [style*='safe-area-inset-top'] {
+        padding: var(--safe-area-inset-top, 0px) var(--safe-area-inset-right, 0px) var(--safe-area-inset-bottom, 0px)
+          var(--safe-area-inset-left, 0px) !important;
+      }
+      #boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(circle at 50% 42%, #fff0f5 0%, #ffc4d8 100%);
+        pointer-events: none;
+      }
+      #boot img {
+        width: min(56vw, 320px);
+        height: auto;
+        animation: bootPulse 850ms ease-in-out infinite alternate;
+      }
+      @keyframes bootPulse {
+        from { transform: scale(0.95); }
+        to { transform: scale(1.03); }
+      }
+    </style>
+  <link rel="icon" href="./favicon.ico"/><link rel="preload" as="font" type="font/ttf" crossorigin href="./assets/assets/fonts/zen-text.04b2690732795f4e47ad3d757f983783.ttf" /><link rel="preload" as="font" type="font/ttf" crossorigin href="./assets/assets/fonts/zen-title.b1c85a04f31da71a81a1edb47d366b04.ttf" /></head>
+  <body>
+    <noscript>Turn on JavaScript to play Random Bite: Mukbang ASMR.</noscript>
+    <div id="studio-backdrop" aria-hidden="true">
+      <div class="studio-bokeh b1"></div>
+      <div class="studio-bokeh b2"></div>
+      <div class="studio-bokeh b3"></div>
+      <div class="studio-bokeh b4"></div>
+      <div class="studio-bokeh b5"></div>
+      <div class="studio-bokeh b6"></div>
+      <div class="studio-wing left">
+        <div class="wing-badge"><span class="wing-dot"></span>ON AIR · ASMR STUDIO</div>
+        <div class="wing-title">Random Bite Mukbang</div>
+        <div class="wing-sub">Spin the food wheel, cook jelly &amp; tanghulu, unbox mystery dishes, and grow your channel!</div>
+      </div>
+      <div class="studio-wing right">
+        <div class="wing-title">Quick Controls</div>
+        <div class="key-list">
+          <div class="key-row"><span>Spin / Bite</span><span class="kbd">Space / Enter</span></div>
+          <div class="key-row"><span>Pick Dish</span><span class="kbd">1 - 5</span></div>
+          <div class="key-row"><span>Mute Audio</span><span class="kbd">M</span></div>
+          <div class="key-row"><span>Pause / Back</span><span class="kbd">Esc</span></div>
+        </div>
+      </div>
+    </div>
+    <div id="root"></div>
+    <div id="boot"><img src="./boot.webp" alt="Random Bite" width="320" height="205" /></div>
+  <script src="./_expo/static/js/web/index-18789258b96b0eae4963d384fd415bac.js" defer></script>
+</body>
+</html>
